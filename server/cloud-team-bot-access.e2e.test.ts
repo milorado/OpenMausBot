@@ -220,7 +220,9 @@ describe("a team bot shared with a level per person", () => {
     };
     expect(await relay(BOB.email, 1)).toMatchObject({ status: 403 });
     expect(await relay(EVE.email, 2)).toMatchObject({ status: 403 });
-    expect(await relay(undefined, 3)).toMatchObject({ status: 403 });
+    // Without a delegated identity, the authenticated owner sends as themselves.
+    expect(await relay(undefined, 3)).toMatchObject({ status: 202 });
+    await until(idle);
     const cara = await relay(CARA.email, 4);
     expect(cara.status, JSON.stringify(cara.body)).toBe(202);
     await until(idle);
