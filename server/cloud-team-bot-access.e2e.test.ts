@@ -212,7 +212,7 @@ describe("a team bot shared with a level per person", () => {
       const leaf = (await as("ada", "GET", `/api/threads/${payroll.threadId}/messages?limit=1`)).body.activeLeafId ?? null;
       const mode = ((await botOf("ada", payroll.id)) as { approvalMode?: string }).approvalMode;
       const res = await fetch(`${team.base}/api/bots/${payroll.id}/messages/guarded`, {
-        method: "POST", headers: { "content-type": "application/json" },
+        method: "POST", headers: { ...fx.edge, authorization: `Bearer ${token.olive}`, "content-type": "application/json" },
         body: JSON.stringify({ threadId: payroll.threadId, sendId: `slackjob_bot_access_${n}`, text: "From the other app", expectedActiveLeafId: leaf, expectedApprovalMode: mode,
           ...(email ? { onBehalfOf: { email } } : {}) }),
       });
@@ -220,7 +220,9 @@ describe("a team bot shared with a level per person", () => {
     };
     expect(await relay(BOB.email, 1)).toMatchObject({ status: 403 });
     expect(await relay(EVE.email, 2)).toMatchObject({ status: 403 });
-    expect(await relay(undefined, 3)).toMatchObject({ status: 403 });
+    // Without a delegated identity, the authenticated owner sends as themselves.
+    expect(await relay(undefined, 3)).toMatchObject({ status: 202 });
+    await until(idle);
     const cara = await relay(CARA.email, 4);
     expect(cara.status, JSON.stringify(cara.body)).toBe(202);
     await until(idle);
