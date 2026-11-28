@@ -212,7 +212,7 @@ describe("a team bot shared with a level per person", () => {
       const leaf = (await as("ada", "GET", `/api/threads/${payroll.threadId}/messages?limit=1`)).body.activeLeafId ?? null;
       const mode = ((await botOf("ada", payroll.id)) as { approvalMode?: string }).approvalMode;
       const res = await fetch(`${team.base}/api/bots/${payroll.id}/messages/guarded`, {
-        method: "POST", headers: { "content-type": "application/json" },
+        method: "POST", headers: { ...fx.edge, authorization: `Bearer ${token.olive}`, "content-type": "application/json" },
         body: JSON.stringify({ threadId: payroll.threadId, sendId: `slackjob_bot_access_${n}`, text: "From the other app", expectedActiveLeafId: leaf, expectedApprovalMode: mode,
           ...(email ? { onBehalfOf: { email } } : {}) }),
       });

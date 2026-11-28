@@ -56,14 +56,14 @@ const O_NOFOLLOW_ANY = 0x20000000;
 // the already-open file as standard input, so this query never reopens a renderer-supplied path.
 const WINDOWS_HANDLE_PATH = `
 $ErrorActionPreference = 'Stop'
-Add-Type -Namespace OMB -Name SaveHandle -MemberDefinition @'
+Add-Type -Namespace OpenMausBot -Name SaveHandle -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("kernel32.dll")]
 public static extern System.IntPtr GetStdHandle(int kind);
 [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode, ExactSpelling=true)]
 public static extern uint GetFinalPathNameByHandleW(System.IntPtr file, System.Text.StringBuilder path, uint size, uint flags);
 '@
 $path = New-Object System.Text.StringBuilder 32768
-$n = [OMB.SaveHandle]::GetFinalPathNameByHandleW([OMB.SaveHandle]::GetStdHandle(-10), $path, $path.Capacity, 0)
+$n = [OpenMausBot.SaveHandle]::GetFinalPathNameByHandleW([OpenMausBot.SaveHandle]::GetStdHandle(-10), $path, $path.Capacity, 0)
 if ($n -eq 0 -or $n -ge $path.Capacity) { exit 1 }
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 [Console]::Write($path.ToString())

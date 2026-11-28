@@ -117,7 +117,8 @@ describe("threads follow their bot's model", () => {
   it("the cleanup waits for a bot list it can read", () => {
     mkdirSync(DATA_DIR, { recursive: true });
     writeFileSync(join(DATA_DIR, "bots.json"), "{ not json");
-    open();
+    expect(open).toThrow("Cannot load bots.json");
+    expect(readFileSync(join(DATA_DIR, "bots.json"), "utf8")).toBe("{ not json");
     const bot = {
       id: "legacy", threadId: "copy", name: "Legacy", title: "", description: "", soul: "", notifications: true, color: "#000",
       unread: false, modelSelection: sonnet, resumeCursors: {}, createdAt: 1,
